@@ -9,12 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
-import net.minecraftforge.common.brewing.IBrewingRecipe;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -111,39 +112,39 @@ public class MythicUpgrades {
     }
 
     private static void registerForgeBrewingRecipes() {
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.AQUAMARINE_CRYSTAL_SHARD, MythicPotions.ICE_SHIELD);
+        addBrewMix(Potions.AWKWARD, MythicItems.AQUAMARINE_CRYSTAL_SHARD, MythicPotions.ICE_SHIELD);
         addBrewMix(MythicPotions.ICE_SHIELD, Items.REDSTONE, MythicPotions.ICE_SHIELD_LONG);
         addBrewMix(MythicPotions.ICE_SHIELD, Items.GLOWSTONE_DUST, MythicPotions.ICE_SHIELD_STRONG);
 
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.CITRINE_CRYSTAL_SHARD, MythicPotions.STATIC_FIELD);
+        addBrewMix(Potions.AWKWARD, MythicItems.CITRINE_CRYSTAL_SHARD, MythicPotions.STATIC_FIELD);
         addBrewMix(MythicPotions.STATIC_FIELD, Items.REDSTONE, MythicPotions.STATIC_FIELD_LONG);
         addBrewMix(MythicPotions.STATIC_FIELD, Items.GLOWSTONE_DUST, MythicPotions.STATIC_FIELD_STRONG);
 
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.TOPAZ_CRYSTAL_SHARD, MythicPotions.TOPAZ_REACTION);
+        addBrewMix(Potions.AWKWARD, MythicItems.TOPAZ_CRYSTAL_SHARD, MythicPotions.TOPAZ_REACTION);
         addBrewMix(MythicPotions.TOPAZ_REACTION, Items.REDSTONE, MythicPotions.TOPAZ_REACTION_LONG);
         addBrewMix(MythicPotions.TOPAZ_REACTION, Items.GLOWSTONE_DUST, MythicPotions.TOPAZ_REACTION_STRONG);
 
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.PERIDOT_CRYSTAL_SHARD, MythicPotions.MIASMA);
+        addBrewMix(Potions.AWKWARD, MythicItems.PERIDOT_CRYSTAL_SHARD, MythicPotions.MIASMA);
         addBrewMix(MythicPotions.MIASMA, Items.REDSTONE, MythicPotions.MIASMA_LONG);
         addBrewMix(MythicPotions.MIASMA, Items.GLOWSTONE_DUST, MythicPotions.MIASMA_STRONG);
 
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.RUBY_CRYSTAL_SHARD, MythicPotions.BLOOD_THIRST);
+        addBrewMix(Potions.AWKWARD, MythicItems.RUBY_CRYSTAL_SHARD, MythicPotions.BLOOD_THIRST);
         addBrewMix(MythicPotions.BLOOD_THIRST, Items.REDSTONE, MythicPotions.BLOOD_THIRST_LONG);
         addBrewMix(MythicPotions.BLOOD_THIRST, Items.GLOWSTONE_DUST, MythicPotions.BLOOD_THIRST_STRONG);
 
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.SAPPHIRE_CRYSTAL_SHARD, MythicPotions.DAMAGE_DEFLECTION);
+        addBrewMix(Potions.AWKWARD, MythicItems.SAPPHIRE_CRYSTAL_SHARD, MythicPotions.DAMAGE_DEFLECTION);
         addBrewMix(MythicPotions.DAMAGE_DEFLECTION, Items.REDSTONE, MythicPotions.DAMAGE_DEFLECTION_LONG);
         addBrewMix(MythicPotions.DAMAGE_DEFLECTION, Items.GLOWSTONE_DUST, MythicPotions.DAMAGE_DEFLECTION_STRONG);
 
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.JADE_CRYSTAL_SHARD, MythicPotions.JADE_AURA);
+        addBrewMix(Potions.AWKWARD, MythicItems.JADE_CRYSTAL_SHARD, MythicPotions.JADE_AURA);
         addBrewMix(MythicPotions.JADE_AURA, Items.REDSTONE, MythicPotions.JADE_AURA_LONG);
         addBrewMix(MythicPotions.JADE_AURA, Items.GLOWSTONE_DUST, MythicPotions.JADE_AURA_STRONG);
 
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.AMETRINE_CRYSTAL_SHARD, MythicPotions.ARCANE_AURA);
+        addBrewMix(Potions.AWKWARD, MythicItems.AMETRINE_CRYSTAL_SHARD, MythicPotions.ARCANE_AURA);
         addBrewMix(MythicPotions.ARCANE_AURA, Items.REDSTONE, MythicPotions.ARCANE_AURA_LONG);
         addBrewMix(MythicPotions.ARCANE_AURA, Items.GLOWSTONE_DUST, MythicPotions.ARCANE_AURA_STRONG);
 
-        addBrewMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, MythicItems.NECOIUM_INGOT, MythicPotions.NECOIUM_SHARE);
+        addBrewMix(Potions.AWKWARD, MythicItems.NECOIUM_INGOT, MythicPotions.NECOIUM_SHARE);
         addBrewMix(MythicPotions.NECOIUM_SHARE, Items.REDSTONE, MythicPotions.NECOIUM_SHARE_LONG);
 
         addBrewMix(MythicPotions.ICE_SHIELD, Items.FERMENTED_SPIDER_EYE, MythicPotions.ICE_BOMB);
@@ -165,23 +166,21 @@ public class MythicUpgrades {
         Constants.LOG.info("MythicPotions brewing recipes registered (Forge).");
     }
 
+    private static final Item[] BREWING_BOTTLE_TYPES = {
+            Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION
+    };
+
+    /**
+     * Uses Forge {@link net.minecraftforge.common.brewing.BrewingRecipe} so brewing matches correctly
+     * and JEI can read recipes from {@link BrewingRecipeRegistry}.
+     */
     private static void addBrewMix(Potion input, Item ingredientItem, Potion output) {
-        BrewingRecipeRegistry.addRecipe(new IBrewingRecipe() {
-            @Override
-            public boolean isInput(ItemStack stack) {
-                return (stack.getItem() == Items.POTION || stack.getItem() == Items.SPLASH_POTION
-                        || stack.getItem() == Items.LINGERING_POTION)
-                        && PotionUtils.getPotion(stack) == input;
-            }
-            @Override
-            public boolean isIngredient(ItemStack stack) {
-                return stack.is(ingredientItem);
-            }
-            @Override
-            public ItemStack getOutput(ItemStack inputStack, ItemStack ingredientStack) {
-                return PotionUtils.setPotion(new ItemStack(inputStack.getItem()), output);
-            }
-        });
+        Ingredient reagent = Ingredient.of(ingredientItem);
+        for (Item bottleType : BREWING_BOTTLE_TYPES) {
+            ItemStack inputStack = PotionUtils.setPotion(new ItemStack(bottleType), input);
+            ItemStack outputStack = PotionUtils.setPotion(new ItemStack(bottleType), output);
+            BrewingRecipeRegistry.addRecipe(Ingredient.of(inputStack), reagent, outputStack);
+        }
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
