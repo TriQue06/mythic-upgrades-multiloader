@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.trique.mythicupgrades.Constants;
 
@@ -65,6 +66,13 @@ public class MUDamageTypes {
 
     public static DamageSource iceBombBurst(LivingEntity source) {
         return build(ICE_BOMB_BURST, source);
+    }
+
+    public static DamageSource lightning(LivingEntity source) {
+        Holder<DamageType> holder = source.level().registryAccess()
+            .registryOrThrow(Registries.DAMAGE_TYPE)
+            .getHolderOrThrow(DamageTypes.LIGHTNING_BOLT);
+        return new DamageSource(holder, source, source);
     }
 
     public static DamageSource topazShockEffect(LivingEntity target) {
