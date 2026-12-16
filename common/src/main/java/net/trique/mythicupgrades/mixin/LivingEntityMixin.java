@@ -2,6 +2,7 @@ package net.trique.mythicupgrades.mixin;
 
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,6 +20,7 @@ import net.trique.mythicupgrades.MythicState;
 import net.trique.mythicupgrades.MythicStats;
 import net.trique.mythicupgrades.item.MythicItems;
 import net.trique.mythicupgrades.util.MUDamageTypes;
+import net.trique.mythicupgrades.util.MythicBurstExplosions;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -90,6 +92,9 @@ public abstract class LivingEntityMixin {
     @Unique private int mu_deathLethalIncubationLevel = 0;
     @Unique private boolean mu_deathHadIceBomb = false;
     @Unique private boolean mu_deathHadCharged = false;
+    @Unique private LivingEntity mu_lethalOwner;
+    @Unique private LivingEntity mu_iceBombOwner;
+    @Unique private LivingEntity mu_chargedOwner;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void checkArmorEffects(CallbackInfo ci) {
@@ -520,18 +525,21 @@ public abstract class LivingEntityMixin {
 
             if (isPeridotTool(weapon)) {
                 self.addEffect(new MobEffectInstance(MythicEffects.LETHAL_INCUBATION, MythicStats.LETHAL_INCUBATION_TOOL_DURATION_TICKS, 2));
+                mu_lethalOwner = directAttacker;
             }
 
             if (isAquamarineTool(weapon) && self.level() instanceof ServerLevel serverLevel) {
                 self.addEffect(new MobEffectInstance(MythicEffects.FREEZE, MythicStats.AQUAMARINE_TOOL_FREEZE_TICKS, 0));
                 self.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, MythicStats.AQUAMARINE_TOOL_SLOWNESS_DURATION_TICKS, MythicStats.AQUAMARINE_TOOL_SLOWNESS_AMPLIFIER));
                 self.addEffect(new MobEffectInstance(MythicEffects.ICE_BOMB, MythicStats.ICE_BOMB_TOOL_DURATION_TICKS, 0));
+                mu_iceBombOwner = directAttacker;
                 emitAquamarineHitParticles(serverLevel, self);
             }
 
             if (isCitrineTool(weapon) && self.level() instanceof ServerLevel serverLevel) {
                 self.addEffect(new MobEffectInstance(MythicEffects.CHARGED, MythicStats.CITRINE_TOOL_CHARGED_DURATION_TICKS, 0));
                 self.addEffect(new MobEffectInstance(MythicEffects.FREEZE, MythicStats.CITRINE_TOOL_FREEZE_TICKS, 0));
+                mu_chargedOwner = directAttacker;
                 if (actualDamage > 0)
                     applyChainLightning(serverLevel, self, directAttacker, actualDamage);
             }
@@ -587,14 +595,20 @@ public abstract class LivingEntityMixin {
         boolean hadIceBomb = mu_deathHadIceBomb;
         boolean hadCharged = mu_deathHadCharged;
         int incubLevel = mu_deathLethalIncubationLevel;
+        LivingEntity incubOwner = mu_lethalOwner;
+        LivingEntity iceOwner = mu_iceBombOwner;
+        LivingEntity chargedOwner = mu_chargedOwner;
 
         mu_deathHadLethalIncubation = false;
         mu_deathHadIceBomb = false;
         mu_deathHadCharged = false;
         mu_deathLethalIncubationLevel = 0;
+        mu_lethalOwner = null;
+        mu_iceBombOwner = null;
+        mu_chargedOwner = null;
 
         if (hadIncub) {
-            applyLethalIncubationBurst(serverLevel, self, incubLevel);
+            applyLethalIncubationBurst(serverLevel, self, incubLevel, incubOwner);
             mu_incubationWaveTick = 0;
             mu_incubationWaveMaxRadius = MythicStats.LETHAL_INCUBATION_SHOCK_RADIUS;
             mu_incubationWaveX = self.getX();
@@ -604,7 +618,7 @@ public abstract class LivingEntityMixin {
         }
 
         if (hadIceBomb) {
-            applyIceBombFreezeBurst(serverLevel, self);
+            applyIceBombFreezeBurst(serverLevel, self, iceOwner);
             mu_iceBombWaveTick = 0;
             mu_iceBombWaveMaxRadius = MythicStats.ICE_BOMB_BURST_RADIUS;
             mu_iceBombWaveX = self.getX();
@@ -621,7 +635,12 @@ public abstract class LivingEntityMixin {
                 LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
                 if (bolt != null) {
                     bolt.moveTo(self.getX() + ox, self.getY(), self.getZ() + oz);
+                    bolt.setVisualOnly(true);
+                    if (chargedOwner instanceof ServerPlayer player) {
+                        bolt.setCause(player);
+                    }
                     serverLevel.addFreshEntity(bolt);
+                    damageLivingWithLightning(serverLevel, bolt, chargedOwner);
                 }
             }
         }
@@ -770,19 +789,20 @@ public abstract class LivingEntityMixin {
     }
 
     @Unique
-    private static void applyLethalIncubationBurst(ServerLevel level, LivingEntity center, int incubationLevel) {
+    private static void applyLethalIncubationBurst(ServerLevel level, LivingEntity center, int incubationLevel, LivingEntity owner) {
         float radius = MythicStats.LETHAL_INCUBATION_SHOCK_RADIUS;
         int poisonAmplifier = Math.max(0, incubationLevel - 1);
+        LivingEntity damageOwner = owner != null ? owner : center;
         AABB bb = new AABB(center.getX() - radius, center.getY() - radius, center.getZ() - radius,
             center.getX() + radius, center.getY() + radius, center.getZ() + radius);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, bb)) {
             if (entity == center) continue;
             if (entity.distanceTo(center) > radius) continue;
-            entity.hurt(MUDamageTypes.peridotIncubation(center), MythicStats.LETHAL_INCUBATION_SHOCK_DAMAGE);
+            entity.hurt(MUDamageTypes.peridotIncubation(damageOwner), MythicStats.LETHAL_INCUBATION_SHOCK_DAMAGE);
             entity.addEffect(new MobEffectInstance(MobEffects.POISON, MythicStats.LETHAL_INCUBATION_POISON_DURATION_TICKS, poisonAmplifier));
             entity.knockback(1.0, center.getX() - entity.getX(), center.getZ() - entity.getZ());
         }
-        level.explode(null, center.getX(), center.getY(), center.getZ(), 2.0f, Level.ExplosionInteraction.NONE);
+        MythicBurstExplosions.explodeWithoutItemDamage(level, owner, center.getX(), center.getY(), center.getZ());
     }
 
     @Unique
@@ -803,18 +823,33 @@ public abstract class LivingEntityMixin {
     }
 
     @Unique
-    private static void applyIceBombFreezeBurst(ServerLevel level, LivingEntity center) {
+    private static void applyIceBombFreezeBurst(ServerLevel level, LivingEntity center, LivingEntity owner) {
         float radius = MythicStats.ICE_BOMB_BURST_RADIUS;
+        LivingEntity damageOwner = owner != null ? owner : center;
         AABB bb = new AABB(center.getX() - radius, center.getY() - radius, center.getZ() - radius,
             center.getX() + radius, center.getY() + radius, center.getZ() + radius);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, bb)) {
             if (entity == center) continue;
             if (entity.distanceTo(center) > radius) continue;
-            entity.hurt(MUDamageTypes.iceBombBurst(center), MythicStats.ICE_BOMB_BURST_DAMAGE);
+            entity.hurt(MUDamageTypes.iceBombBurst(damageOwner), MythicStats.ICE_BOMB_BURST_DAMAGE);
             entity.addEffect(new MobEffectInstance(MythicEffects.FREEZE, MythicStats.ICE_BOMB_BURST_FREEZE_TICKS, 0));
             entity.knockback(1.0, center.getX() - entity.getX(), center.getZ() - entity.getZ());
         }
-        level.explode(null, center.getX(), center.getY(), center.getZ(), 2.0f, Level.ExplosionInteraction.NONE);
+        MythicBurstExplosions.explodeWithoutItemDamage(level, owner, center.getX(), center.getY(), center.getZ());
+    }
+
+    private static void damageLivingWithLightning(ServerLevel level, LightningBolt bolt, LivingEntity owner) {
+        AABB box = new AABB(bolt.getX() - 3.0, bolt.getY() - 3.0, bolt.getZ() - 3.0,
+            bolt.getX() + 3.0, bolt.getY() + 9.0, bolt.getZ() + 3.0);
+        DamageSource damage = owner != null ? MUDamageTypes.lightning(owner) : level.damageSources().lightningBolt();
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (!entity.isAlive() || entity == owner) continue;
+            entity.setRemainingFireTicks(entity.getRemainingFireTicks() + 1);
+            if (entity.getRemainingFireTicks() == 0) {
+                entity.setSecondsOnFire(8);
+            }
+            entity.hurt(damage, 5.0F);
+        }
     }
 
     @Unique
